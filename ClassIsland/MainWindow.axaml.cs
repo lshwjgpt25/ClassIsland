@@ -811,6 +811,24 @@ public partial class MainWindow : Window, ITopmostEffectPlayer
             ? Screens.All[ViewModel.Settings.WindowDockingMonitorIndex]
             : Screens.Primary;
     }
+
+    internal Rect? GetVisibleIslandBounds()
+    {
+        if (!IsVisible || !GridRoot.IsEffectivelyVisible)
+        {
+            return null;
+        }
+
+        Rect? bounds = null;
+        foreach (var line in RootMainWindowLinesItemsControl.GetVisualDescendants().OfType<Controls.MainWindowLine>())
+        {
+            if (line.Opacity > 0 && line.GetIslandBounds(this) is { } lineBounds)
+            {
+                bounds = bounds?.Union(lineBounds) ?? lineBounds;
+            }
+        }
+        return bounds;
+    }
     
     private void SetBottom()
     {

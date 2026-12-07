@@ -617,7 +617,7 @@ public class MainWindowLine : ContentControl, INotificationConsumer
         BackgroundWidth = e.NewSize.Width;
     }
 
-    internal (Rect Bounds, IDisposable? WidthLock)? LockIslandWidth(Visual relativeTo)
+    internal Rect? GetIslandBounds(Visual relativeTo)
     {
         if (GridWrapper is not { IsEffectivelyVisible: true } wrapper ||
             wrapper.Bounds.Width <= 0 || wrapper.Bounds.Height <= 0 ||
@@ -626,7 +626,16 @@ public class MainWindowLine : ContentControl, INotificationConsumer
             return null;
         }
 
-        var bounds = new Rect(wrapper.Bounds.Size).TransformToAABB(transform);
+        return new Rect(wrapper.Bounds.Size).TransformToAABB(transform);
+    }
+
+    internal (Rect Bounds, IDisposable? WidthLock)? LockIslandWidth(Visual relativeTo)
+    {
+        if (GridWrapper is not { } wrapper || GetIslandBounds(relativeTo) is not { } bounds)
+        {
+            return null;
+        }
+
         return (bounds, wrapper.SetValue(WidthProperty, wrapper.Bounds.Width, BindingPriority.Animation));
     }
 

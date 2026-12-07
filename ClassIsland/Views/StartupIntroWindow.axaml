@@ -1,17 +1,45 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:ClassIsland.Controls"
+        xmlns:fluent="using:FluentAvalonia.UI.Controls"
         x:Class="ClassIsland.Views.StartupIntroWindow"
         Title="ClassIsland"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="Manual"
         WindowState="FullScreen"
         SystemDecorations="None"
         Topmost="True"
         ShowInTaskbar="False"
         ShowActivated="False"
-        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
-    <Viewbox MaxWidth="720" Margin="36"
-             HorizontalAlignment="Center" VerticalAlignment="Center">
-        <controls:OobeIntroAnimationControl x:Name="Intro" />
-    </Viewbox>
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        Background="Transparent">
+    <Panel x:Name="StartupRoot" ClipToBounds="True">
+        <Canvas>
+            <Border x:Name="StartupSurface"
+                    Width="{Binding #StartupRoot.Bounds.Width}"
+                    Height="{Binding #StartupRoot.Bounds.Height}"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+        </Canvas>
+        <StackPanel x:Name="StartupDetails" Spacing="12" Margin="28"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5">
+            <StackPanel.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform />
+                    <TranslateTransform />
+                </TransformGroup>
+            </StackPanel.RenderTransform>
+            <Image x:Name="StartupLogo" Source="/Assets/AppLogo.png"
+                   Width="88" Height="88" HorizontalAlignment="Center" />
+            <Grid Height="68" MaxWidth="460" ClipToBounds="True">
+                <Viewbox Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <controls:OobeIntroAnimationControl x:Name="Intro" />
+                </Viewbox>
+            </Grid>
+            <fluent:ProgressRing x:Name="StartupProgressRing" Width="28" Height="28"
+                                 IsActive="True" IsIndeterminate="True" HorizontalAlignment="Center" />
+            <TextBlock x:Name="StartupStep" FontSize="15" Opacity="0.8"
+                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+    </Panel>
 </Window>

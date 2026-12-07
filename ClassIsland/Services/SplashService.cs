@@ -10,6 +10,7 @@ namespace ClassIsland.Services;
 public class SplashService: ObservableRecipient, ISplashService
 {
     private string _splashStatus = "正在启动…";
+    private string _detailedStatus = "正在启动…";
     private double _currentProgress = 0.0;
     private ISplashProvider? _currentSplashProvider;
 
@@ -24,8 +25,15 @@ public class SplashService: ObservableRecipient, ISplashService
         }
     }
 
+    internal string DetailedStatus
+    {
+        get => _detailedStatus;
+        private set => SetProperty(ref _detailedStatus, value);
+    }
+
     public void SetDetailedStatus(string message)
     {
+        DetailedStatus = message;
         if (SettingsService.Settings.ShowDetailedStatusOnSplash)
         {
             SplashStatus = message;

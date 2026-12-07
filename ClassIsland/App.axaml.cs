@@ -714,16 +714,23 @@ public partial class App : AppBase, IAppHost
 
         CurrentLifetime = Core.Enums.ApplicationLifetime.StartingOnline;
         Logger.LogInformation("初始化应用。");
-        var startupIntroPlayed = false;
-        if (!ApplicationCommand.Quiet && Settings.AnimationLevel > 0 && !Settings.IsWaitForTransientDisabled)
+        var splashService = GetService<ISplashService>();
+        using var startupIntro = !Design.IsDesignMode && !ApplicationCommand.Quiet &&
+                                 Settings.AnimationLevel > 0 && !Settings.IsWaitForTransientDisabled
+            ? new StartupIntroWindow(splashService, Settings.WindowDockingMonitorIndex)
+            : null;
+        var useCompactSplash = startupIntro == null && Settings.IsSplashEnabled;
+        if (startupIntro != null)
         {
-            startupIntroPlayed = await new StartupIntroWindow().PlayAsync();
+            splashService.SetDetailedStatus("正在初始化应用");
+            startupIntro.Show();
+            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.ApplicationIdle);
             if (CurrentLifetime == Core.Enums.ApplicationLifetime.Stopping)
             {
                 return;
             }
         }
-        if (Settings.IsSplashEnabled)
+        if (useCompactSplash)
         {
             await GetService<ISplashService>().StartSplash();
         }
@@ -759,6 +766,10 @@ public partial class App : AppBase, IAppHost
         GetService<ISplashService>().CurrentProgress = 45;
 
         GetService<ISplashService>().SetDetailedStatus("正在加载档案");
+        if (startupIntro?.IsVisible == true)
+        {
+            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.ApplicationIdle);
+        }
         await GetService<IProfileService>().LoadProfileAsync();
         GetService<IWeatherService>();
         GetService<IExactTimeService>();
@@ -775,7 +786,12 @@ public partial class App : AppBase, IAppHost
         
         if (!Settings.IsWelcomeWindowShowed || ApplicationCommand.Refreshing || ApplicationCommand.Onboarding)
         {
-            if (Settings.IsSplashEnabled)
+            var startupIntroPlayed = startupIntro != null && await startupIntro.FinishAsync();
+            if (CurrentLifetime == Core.Enums.ApplicationLifetime.Stopping)
+            {
+                return;
+            }
+            if (useCompactSplash)
             {
                 await GetService<ISplashService>().EndSplash();
             }
@@ -838,6 +854,10 @@ public partial class App : AppBase, IAppHost
         Logger.LogInformation("正在初始化MainWindow。");
         GetService<ISplashService>().SetDetailedStatus("正在启动主界面所需的服务");
         GetService<ISplashService>().CurrentProgress = 55;
+        if (startupIntro?.IsVisible == true)
+        {
+            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.ApplicationIdle);
+        }
 #if DEBUG
         MemoryProfiler.GetSnapshot("Pre MainWindow init");
 #endif
@@ -897,7 +917,7 @@ public partial class App : AppBase, IAppHost
                 PlatformServices.DesktopToastService.ShowToastAsync(content);
             }
 
-            if (Settings.IsSplashEnabled)
+            if (useCompactSplash)
             {
                 App.GetService<ISplashService>().EndSplash();
             }
@@ -924,6 +944,7 @@ public partial class App : AppBase, IAppHost
         GetService<ISplashService>().SetDetailedStatus("正在初始化主界面（步骤 2/2）");
         if (!Design.IsDesignMode)
         {
+            startupIntro?.PrepareHandoff(mw);
             mw.Show();
         }
         GetService<IWindowRuleService>();
@@ -939,6 +960,15 @@ public partial class App : AppBase, IAppHost
         // uriNavigationService.HandleAppNavigation("config-errors", args => GetService<ConfigErrorsWindow>().ShowDialog());
 
         GetService<IIpcService>().IpcProvider.CreateIpcJoint<IFooService>(new FooService());
+        if (startupIntro?.IsVisible == true)
+        {
+            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.ApplicationIdle);
+            await startupIntro.FinishAsync();
+            if (CurrentLifetime == Core.Enums.ApplicationLifetime.Stopping)
+            {
+                return;
+            }
+        }
         try
         {
             await App.GetService<FileFolderService>().ProcessAutoBackupAsync();
