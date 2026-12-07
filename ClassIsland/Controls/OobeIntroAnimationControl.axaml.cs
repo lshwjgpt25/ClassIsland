@@ -1,13 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia;
 using Avalonia.Animation;
-using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
 
@@ -16,6 +14,7 @@ namespace ClassIsland.Controls;
 public partial class OobeIntroAnimationControl : UserControl
 {
     public event EventHandler? AnimationEnd;
+    internal event EventHandler? PlaybackCompleted;
     
     public OobeIntroAnimationControl()
     {
@@ -24,24 +23,23 @@ public partial class OobeIntroAnimationControl : UserControl
 
     private async Task PlayAnimationPhase1()
     {
-        Classes.Add("anim");
         var children1 = Rects.Children.ToList();
         var children2 = Texts.Children.ToList();
         var durationMs = 500;
         var count = Math.Min(children1.Count, children2.Count);
-        var index = 0;
+        var animations = new List<Task>(count * 2);
 
         Task? last = null;
         for (int i = 0; i < count; i++)
         {
             var delay = Math.Sin((1.0 * (i + 2) / (count + 2)) * (Math.PI / 2)) * durationMs / count;
-            Console.WriteLine(delay);
             var c1 = children1[i];
             var c2 = children2[i];
             var anim1 = BuildAnimation1(delay * 9, i == 6);
             var anim2 = BuildAnimation2(delay * 9);
-            _ = anim1.RunAsync(c1);
+            animations.Add(anim1.RunAsync(c1));
             var t = anim2.RunAsync(c2);
+            animations.Add(t);
             c1.Classes.Add("anim");
             c2.Classes.Add("anim");
             if (i == count - 3)
@@ -59,8 +57,7 @@ public partial class OobeIntroAnimationControl : UserControl
         }
         Texts.Classes.Add("anim");
         AnimationEnd?.Invoke(this, EventArgs.Empty);
-        
-        return;
+        await Task.WhenAll(animations);
 
         Animation BuildAnimation1(double timeMs, bool willHide)
         {
@@ -160,6 +157,13 @@ public partial class OobeIntroAnimationControl : UserControl
 
     private async void Control_OnLoaded(object? sender, RoutedEventArgs e)
     {
-        await PlayAnimationPhase1();
+        if (!IsVisible)
+        {
+            return;
+        }
+
+        var entrance = (Animation)Resources["IntroEntranceAnimation"]!;
+        await Task.WhenAll(entrance.RunAsync(this), PlayAnimationPhase1());
+        PlaybackCompleted?.Invoke(this, EventArgs.Empty);
     }
 }

@@ -43,6 +43,13 @@ public partial class WelcomePage : UserControl, IWelcomePage
         ContentRoot.Classes.Add("anim");
     }
 
+    internal void SkipIntroAnimation()
+    {
+        Intro.IsVisible = false;
+        ContentRoot.Opacity = 1;
+        TextsMain.Opacity = 1;
+    }
+
     private void ButtonDataMigration_OnClick(object? sender, RoutedEventArgs e)
     {
         var welcomeWindow = TopLevel.GetTopLevel(this) as WelcomeWindow;

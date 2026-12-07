@@ -714,6 +714,15 @@ public partial class App : AppBase, IAppHost
 
         CurrentLifetime = Core.Enums.ApplicationLifetime.StartingOnline;
         Logger.LogInformation("初始化应用。");
+        var startupIntroPlayed = false;
+        if (!ApplicationCommand.Quiet && Settings.AnimationLevel > 0 && !Settings.IsWaitForTransientDisabled)
+        {
+            startupIntroPlayed = await new StartupIntroWindow().PlayAsync();
+            if (CurrentLifetime == Core.Enums.ApplicationLifetime.Stopping)
+            {
+                return;
+            }
+        }
         if (Settings.IsSplashEnabled)
         {
             await GetService<ISplashService>().StartSplash();
@@ -794,6 +803,7 @@ public partial class App : AppBase, IAppHost
                 }
             }
             var w = IAppHost.GetService<WelcomeWindow>();
+            w.SkipIntroAnimation = startupIntroPlayed;
             if (ApplicationCommand.Refreshing)
             {
                 w.SetWelcomeExperience(true, ApplicationCommand.Onboarding, true);

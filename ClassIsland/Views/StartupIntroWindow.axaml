@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ClassIsland.Controls"
+        x:Class="ClassIsland.Views.StartupIntroWindow"
+        Title="ClassIsland"
+        WindowStartupLocation="CenterScreen"
+        WindowState="FullScreen"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+    <Viewbox MaxWidth="720" Margin="36"
+             HorizontalAlignment="Center" VerticalAlignment="Center">
+        <controls:OobeIntroAnimationControl x:Name="Intro" />
+    </Viewbox>
+</Window>

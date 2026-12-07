@@ -41,6 +41,8 @@ public partial class WelcomeWindow : MyWindow, INavigationPageFactory
     public bool IsOnboarding { get; set; } = false;
 
     public bool IsRefreshing { get; set; } = false;
+
+    internal bool SkipIntroAnimation { get; set; }
     
     private Dictionary<Type, object?> PageCache { get; } = new();
 
@@ -100,6 +102,10 @@ public partial class WelcomeWindow : MyWindow, INavigationPageFactory
         if (page is IWelcomePage welcomePage)
         {
             welcomePage.ViewModel = ViewModel;
+        }
+        if (SkipIntroAnimation && page is WelcomePage welcome)
+        {
+            welcome.SkipIntroAnimation();
         }
 
         ViewModel.CurrentPage = srcType;
