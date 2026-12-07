@@ -162,6 +162,36 @@
                 <Setter Property="IsVisible" Value="{Binding ViewModel.IsEditMode}"/>
             </Style>
         </Style>
+        <Style Selector="Border#ResourceLoaderBorder.animate-countdown ItemsControl#RootMainWindowLinesItemsControl, Border#ResourceLoaderBorder.animate-countdown Canvas#FinalBreakCountdownLayer">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.24" Easing="0.4, 0, 0.2, 1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#ResourceLoaderBorder.final-break-countdown ItemsControl#RootMainWindowLinesItemsControl">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style Selector="Canvas#FinalBreakCountdownLayer">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Border#ResourceLoaderBorder.final-break-countdown Canvas#FinalBreakCountdownLayer">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Viewbox#FinalBreakCountdownContent">
+            <Setter Property="RenderTransform" Value="translateY(5px)" />
+        </Style>
+        <Style Selector="Border#ResourceLoaderBorder.animate-countdown Viewbox#FinalBreakCountdownContent">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.24" Easing="0.22, 1, 0.36, 1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#ResourceLoaderBorder.final-break-countdown Viewbox#FinalBreakCountdownContent">
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
+        </Style>
         <Style Selector=":is(Window):not(:edit-mode) :is(Control)">
             <Setter Property="Focusable" Value="False"/>
         </Style>
@@ -580,6 +610,23 @@
                                                     </ControlTemplate>
                                                 </ItemsControl.Template>
                                             </ItemsControl>
+                                            <Canvas x:Name="FinalBreakCountdownLayer" IsHitTestVisible="False">
+                                                <Grid x:Name="FinalBreakCountdownSurface">
+                                                    <Border Classes="line-background final-break-countdown-background" />
+                                                    <Viewbox x:Name="FinalBreakCountdownContent"
+                                                             Margin="12 2" StretchDirection="DownOnly">
+                                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                                            <TextBlock x:Name="FinalBreakName"
+                                                                       VerticalAlignment="Center" FontWeight="Bold"
+                                                                       FontSize="{DynamicResource MainWindowEmphasizedFontSize}" />
+                                                            <TextBlock x:Name="FinalBreakRemainingTime"
+                                                                       VerticalAlignment="Center"
+                                                                       FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"
+                                                                       FontSize="{DynamicResource MainWindowEmphasizedFontSize}" />
+                                                        </StackPanel>
+                                                    </Viewbox>
+                                                </Grid>
+                                            </Canvas>
                                         </Grid>
 
                                     </Border>

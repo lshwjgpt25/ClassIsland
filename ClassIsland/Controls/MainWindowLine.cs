@@ -17,6 +17,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Data.Core;
 using Avalonia.Input;
@@ -614,6 +615,19 @@ public class MainWindowLine : ContentControl, INotificationConsumer
     private async void WrapperOnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         BackgroundWidth = e.NewSize.Width;
+    }
+
+    internal (Rect Bounds, IDisposable? WidthLock)? LockIslandWidth(Visual relativeTo)
+    {
+        if (GridWrapper is not { IsEffectivelyVisible: true } wrapper ||
+            wrapper.Bounds.Width <= 0 || wrapper.Bounds.Height <= 0 ||
+            wrapper.TransformToVisual(relativeTo) is not { } transform)
+        {
+            return null;
+        }
+
+        var bounds = new Rect(wrapper.Bounds.Size).TransformToAABB(transform);
+        return (bounds, wrapper.SetValue(WidthProperty, wrapper.Bounds.Width, BindingPriority.Animation));
     }
 
     private bool GetMouseStatusByPos(Point ptr)

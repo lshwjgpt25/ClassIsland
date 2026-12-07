@@ -24,6 +24,18 @@
     
     <StyleInclude Source="/Controls/MainWindowLine.axaml"/>
 
+    <Style Selector="Border.final-break-countdown-background">
+        <Style.Resources>
+            <ci:SizeDoubleToCornerRadiusConverter x:Key="SizeDoubleToCornerRadiusConverter" />
+        </Style.Resources>
+        <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+        <Setter Property="Opacity" Value="{Binding $self.(ci:MainWindowStylesAssist.BackgroundOpacity)}" />
+        <Setter Property="CornerRadius" Value="{Binding $self.(ci:MainWindowStylesAssist.CornerRadius), Converter={StaticResource SizeDoubleToCornerRadiusConverter}, ConverterParameter=1.0}" />
+        <Style Selector="^[(ci|MainWindowStylesAssist.IsCustomBackgroundColorEnabled)=True]">
+            <Setter Property="Background" Value="{Binding $self.(ci:MainWindowStylesAssist.BackgroundColor), Converter={StaticResource ColorToColorPickerBrushConverter}}" />
+        </Style>
+    </Style>
+
     <Style Selector="controls|MainWindowLine">
         <Style.Resources>
             <ControlTemplate x:Key="MainWindowLineFullControlTemplate" TargetType="controls:MainWindowLine">

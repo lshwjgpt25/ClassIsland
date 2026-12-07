@@ -458,6 +458,7 @@ public partial class MainWindow : Window, ITopmostEffectPlayer
 
     private async void LessonsServiceOnPostMainTimerTicked(object? sender, EventArgs e)
     {
+        UpdateFinalBreakCountdown();
         if (ViewModel.Settings.WindowTopmostRecheckMode == 2)
         {
             ReCheckTopmostState();

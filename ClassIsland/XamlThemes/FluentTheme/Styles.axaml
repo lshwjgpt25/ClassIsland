@@ -48,7 +48,7 @@
         <Setter Property="CornerRadius" Value="{Binding $self.(ci:MainWindowStylesAssist.CornerRadius), Converter={StaticResource SizeDoubleToCornerRadiusConverter}, ConverterParameter=1.0} "/>
         <Setter Property="BoxShadow" Value="0 4 8 2 #48000000"/>
     </Style>
-    <Style Selector="controls|MainWindowLine Border[(ci|MainWindowStylesAssist.IsCustomBackgroundColorEnabled)=True].line-background">
+    <Style Selector="controls|MainWindowLine Border[(ci|MainWindowStylesAssist.IsCustomBackgroundColorEnabled)=True].line-background, Border.final-break-countdown-background[(ci|MainWindowStylesAssist.IsCustomBackgroundColorEnabled)=True]">
         <Style.Resources>
             <ci:ColorToColorPickerBrushConverter x:Key="ColorToColorPickerBrushConverter"/>
         </Style.Resources>
